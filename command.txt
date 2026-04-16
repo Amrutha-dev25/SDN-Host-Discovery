@@ -1,0 +1,60 @@
+# =========================
+# START CONTROLLER
+# =========================
+cd ~/pox
+./pox.py openflow.of_01 controller
+
+# =========================
+# START MININET
+# =========================
+sudo mn -c
+sudo mn --custom topology.py --topo mytopo --controller=remote
+
+# =========================
+# NORMAL TEST
+# =========================
+pingall
+
+# =========================
+# IPERF TEST
+# =========================
+h2 iperf -s &
+h1 iperf -c 10.0.0.2
+
+# =========================
+# FAILURE MODE (CHANGE CODE)
+# =========================
+# self.MODE = "FAILURE"
+
+sudo mn -c
+sudo mn --custom topology.py --topo mytopo --controller=remote
+
+# =========================
+# FAILURE TEST
+# =========================
+h1 ping h2
+
+# =========================
+# IPERF FAILURE
+# =========================
+h2 iperf -s &
+h1 iperf -c 10.0.0.2
+
+# =========================
+# LINK FAILURE
+# =========================
+link h1 s1 down
+h1 ping h2
+
+# =========================
+# LINK RECOVERY
+# =========================
+link h1 s1 up
+h1 ping h2
+
+# =========================
+# FLOW TABLE
+# =========================
+dpctl dump-flows
+# OR
+sh ovs-ofctl dump-flows s1
